@@ -9,9 +9,10 @@ import {
   type User,
   type InsertUser,
   type Notification,
-  type InsertNotification
+  type InsertNotification,
+  userNotifications
 } from "@shared/schema";
-import { eq, desc, asc } from "drizzle-orm";
+import { eq, desc, asc, and, aliasedTable } from "drizzle-orm";
 import { notifications } from "@shared/schema";
 
 export interface IStorage {
@@ -24,8 +25,10 @@ export interface IStorage {
   updateSale(id: number, updates: Partial<InsertSale>): Promise<SaleResponse>;
   deleteSale(id: number): Promise<void>;
   bulkCreateSales(salesData: InsertSale[]): Promise<SaleResponse[]>;
-  getNotifications(): Promise<Notification[]>;
+  getNotifications(userId: number): Promise<Notification[]>;
   createNotification(notif: InsertNotification): Promise<Notification>;
+  markNotificationsAsRead(userId: number): Promise<void>;
+  clearNotifications(userId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -84,22 +87,57 @@ export class DatabaseStorage implements IStorage {
     return await db.insert(sales).values(salesData).returning();
   }
 
-  async getNotifications(): Promise<Notification[]> {
-    return await db.select().from(notifications).orderBy(desc(notifications.timestamp)).limit(20);
+  async getNotifications(userId: number): Promise<Notification[]> {
+    const results = await db
+      .select({
+        id: notifications.id,
+        userId: notifications.userId,
+        action: notifications.action,
+        target: notifications.target,
+        details: notifications.details,
+        timestamp: notifications.timestamp,
+        isRead: userNotifications.isRead,
+      })
+      .from(notifications)
+      .leftJoin(userNotifications, and(eq(userNotifications.notificationId, notifications.id), eq(userNotifications.userId, userId)))
+      .orderBy(desc(notifications.timestamp))
+      .limit(20);
+    
+    return results.map(r => ({ ...r, isRead: r.isRead ?? false }));
   }
 
   async createNotification(notif: InsertNotification): Promise<Notification> {
     const [newNotif] = await db.insert(notifications).values(notif).returning();
-    return newNotif;
+    return { ...newNotif, isRead: false };
   }
 
-  async markNotificationsAsRead(): Promise<void> {
-    // Update all unread notifications to read
-    await db.update(notifications).set({ isRead: true }).where(eq(notifications.isRead, false));
+  async markNotificationsAsRead(userId: number): Promise<void> {
+    const allNotifs = await db.select({ id: notifications.id }).from(notifications);
+    for (const notif of allNotifs) {
+      const [existing] = await db
+        .select()
+        .from(userNotifications)
+        .where(
+          and(
+            eq(userNotifications.notificationId, notif.id),
+            eq(userNotifications.userId, userId)
+          )
+        );
+      if (existing) {
+        await db
+          .update(userNotifications)
+          .set({ isRead: true })
+          .where(eq(userNotifications.id, existing.id));
+      } else {
+        await db
+          .insert(userNotifications)
+          .values({ userId, notificationId: notif.id, isRead: true });
+      }
+    }
   }
 
-  async clearNotifications(): Promise<void> {
-    await db.delete(notifications);
+  async clearNotifications(userId: number): Promise<void> {
+    await db.delete(userNotifications).where(eq(userNotifications.userId, userId));
   }
 }
 

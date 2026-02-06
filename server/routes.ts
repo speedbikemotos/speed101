@@ -35,17 +35,17 @@ export async function registerRoutes(
   });
 
   app.get("/api/notifications", isAuthenticated, async (req, res) => {
-    const notifications = await storage.getNotifications();
+    const notifications = await storage.getNotifications((req.user as any).id);
     res.json(notifications);
   });
 
   app.post("/api/notifications/mark-read", isAuthenticated, async (req, res) => {
-    await storage.markNotificationsAsRead();
+    await storage.markNotificationsAsRead((req.user as any).id);
     res.json({ success: true });
   });
 
   app.delete("/api/notifications", isAuthenticated, async (req, res) => {
-    await storage.clearNotifications();
+    await storage.clearNotifications((req.user as any).id);
     res.status(204).send();
   });
 

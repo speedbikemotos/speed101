@@ -81,10 +81,16 @@ export const notifications = sqliteTable("notifications", {
   action: text("action").notNull(), // 'CREATE', 'UPDATE', 'DELETE'
   target: text("target").notNull(), // e.g. "Facture 25/000001"
   details: text("details"),
-  isRead: integer("is_read", { mode: "boolean" }).default(false),
   timestamp: integer("timestamp", { mode: "timestamp_ms" }).default(
     sql`(unixepoch() * 1000)`,
   ),
+});
+
+export const userNotifications = sqliteTable("user_notifications", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id").notNull().references(() => users.id),
+  notificationId: integer("notification_id").notNull().references(() => notifications.id),
+  isRead: integer("is_read", { mode: "boolean" }).default(false),
 });
 
 export const insertNotificationSchema = createInsertSchema(notifications).omit({ 
@@ -92,8 +98,9 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
   timestamp: true 
 });
 
-export type Notification = typeof notifications.$inferSelect;
+export type Notification = typeof notifications.$inferSelect & { isRead?: boolean };
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type UserNotification = typeof userNotifications.$inferSelect;
 
 // Derived Types for API
 export type SaleResponse = Sale;

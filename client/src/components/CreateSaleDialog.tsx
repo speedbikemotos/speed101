@@ -124,8 +124,16 @@ export function CreateSaleDialog() {
             <div className="space-y-2">
               <Label>Date</Label>
               <div className="relative">
-                <Input {...form.register("date")} placeholder="DD/MM/YYYY" readOnly />
-                <Calendar className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input 
+                  {...form.register("date")} 
+                  placeholder="DD/MM/YYYY" 
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // Basic validation or just allow typing
+                    form.setValue("date", value);
+                  }}
+                />
+                <Calendar className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
               </div>
             </div>
 
