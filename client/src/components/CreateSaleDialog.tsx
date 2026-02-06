@@ -29,7 +29,7 @@ export function CreateSaleDialog() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       invoiceNumber: "",
-      date: new Date().toLocaleDateString('fr-FR'),
+      date: new Date().toISOString().split('T')[0],
       designation: "",
       clientType: "B2C",
       clientName: "",
@@ -125,15 +125,14 @@ export function CreateSaleDialog() {
               <Label>Date</Label>
               <div className="relative">
                 <Input 
+                  type="date"
                   {...form.register("date")} 
-                  placeholder="DD/MM/YYYY" 
+                  className="block w-full"
                   onChange={(e) => {
                     const value = e.target.value;
-                    // Basic validation or just allow typing
                     form.setValue("date", value);
                   }}
                 />
-                <Calendar className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
               </div>
             </div>
 

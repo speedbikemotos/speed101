@@ -345,10 +345,10 @@ export function SalesTable() {
                 <TableHead className="w-[130px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">Carte Grise</TableHead>
                 
                 {/* Financials */}
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100">Total</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[500px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400">Avance</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100">Crédit</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r">Échu</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100">Total</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[500px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100">Avance</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100">Crédit</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100">Échu</TableHead>
 
                 {/* Months */}
                 {PAYMENT_MONTHS.map(month => {
@@ -451,16 +451,16 @@ export function SalesTable() {
                     </TableCell>
 
                     {/* Financials */}
-                    <TableCell className="text-right font-medium border-l sticky sm:left-[400px] bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 z-10">
+                    <TableCell className="text-right font-medium border-l sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100">
                       {(sale.totalToPay || 0).toLocaleString('fr-FR')}
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground sticky sm:left-[500px] bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 z-10">
+                    <TableCell className="text-right text-muted-foreground sticky sm:left-[500px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100">
                       {(sale.advance || 0).toLocaleString('fr-FR')}
                     </TableCell>
-                    <TableCell className="text-right font-bold text-purple-600 border-l bg-purple-50/30 sticky sm:left-[600px] dark:bg-purple-900/10 group-hover:bg-purple-100/30 z-10">
+                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-10 !bg-opacity-100">
                       {rest.toLocaleString('fr-FR')}
                     </TableCell>
-                    <TableCell className={cn("text-right font-bold border-l border-r bg-red-50/30 sticky sm:left-[700px] dark:bg-red-900/10 group-hover:bg-red-100/30 z-10", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
+                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-10 !bg-opacity-100", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
                       {dueSum > 0 ? dueSum.toLocaleString('fr-FR') : "-"}
                     </TableCell>
 
@@ -500,10 +500,10 @@ export function SalesTable() {
               <TableRow className="bg-muted font-bold sticky bottom-0 z-30 shadow-md border-t-2 border-primary/20">
                  <TableCell className="sticky left-0 bg-muted z-40 border-r" colSpan={4}>TOTAUX</TableCell>
                  <TableCell className="sticky left-[100px] bg-muted z-40 border-r" colSpan={5}></TableCell>
-                 <TableCell className="text-right border-l text-blue-700 bg-blue-50 dark:bg-blue-900/20 sticky sm:left-[400px] z-40">{totals.totalToPay?.toLocaleString('fr-FR')}</TableCell>
-                 <TableCell className="text-right text-blue-700 bg-blue-50 dark:bg-blue-900/20 sticky sm:left-[500px] z-40">{totals.advance?.toLocaleString('fr-FR')}</TableCell>
-                 <TableCell className="text-right border-l text-purple-700 bg-purple-50 dark:bg-purple-900/20 sticky sm:left-[600px] z-40">{totals.credit?.toLocaleString('fr-FR')}</TableCell>
-                 <TableCell className="text-right border-l border-r text-red-700 bg-red-50 dark:bg-red-900/20 sticky sm:left-[700px] z-40">{totals.due?.toLocaleString('fr-FR')}</TableCell>
+                 <TableCell className="text-right border-l text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[400px] z-40 !bg-opacity-100">{totals.totalToPay?.toLocaleString('fr-FR')}</TableCell>
+                 <TableCell className="text-right text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[500px] z-40 !bg-opacity-100">{totals.advance?.toLocaleString('fr-FR')}</TableCell>
+                 <TableCell className="text-right border-l text-purple-700 bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-40 !bg-opacity-100">{totals.credit?.toLocaleString('fr-FR')}</TableCell>
+                 <TableCell className="text-right border-l border-r text-red-700 bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-40 !bg-opacity-100">{totals.due?.toLocaleString('fr-FR')}</TableCell>
                  
                  {PAYMENT_MONTHS.map(month => (
                    <TableCell key={month} className="text-center text-xs p-1 text-muted-foreground">
