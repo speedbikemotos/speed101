@@ -23,7 +23,7 @@ export function NotificationsPanel() {
     refetchInterval: 10000, // Refetch every 10 seconds
   });
 
-  const unreadCount = notifications.filter(n => !n.isRead).length;
+  const unreadCount = notifications.filter(n => n.isRead === false).length;
 
   // Mark as read when panel opens
   const markAsReadMutation = useMutation({
@@ -119,7 +119,7 @@ export function NotificationsPanel() {
                 <div 
                   key={notif.id} 
                   className={`p-4 border-b last:border-0 hover:bg-muted/50 transition-colors flex flex-col gap-2 ${
-                    !notif.isRead ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''
+                    notif.isRead === false ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -131,7 +131,7 @@ export function NotificationsPanel() {
                     }`}>
                       {notif.action}
                     </span>
-                    {!notif.isRead && (
+                    {notif.isRead === false && (
                       <span className="w-2 h-2 bg-blue-500 rounded-full" />
                     )}
                   </div>
