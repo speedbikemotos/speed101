@@ -64,8 +64,9 @@ export function NotificationsPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, unreadCount]);
 
-  const formatNotificationDate = (timestamp: number | Date) => {
-    const date = typeof timestamp === 'number' ? new Date(timestamp) : timestamp;
+  const formatNotificationDate = (timestamp: any) => {
+    const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+    if (isNaN(date.getTime())) return "";
     const now = new Date();
     const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
     
