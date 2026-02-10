@@ -241,16 +241,16 @@ export function CreateSaleDialog() {
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <Label>Mois de début</Label>
-                  <Select onValueChange={(val) => form.setValue("startMonth", val)} defaultValue={PAYMENT_MONTHS[0]}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                  <SelectContent>
-                    {PAYMENT_MONTHS.slice(0, Math.max(0, PAYMENT_MONTHS.length - paymentMonths + 1)).map(m => (
-                      <SelectItem key={m} value={m}>{m.replace('_', ' ')}</SelectItem>
-                    ))}
-                  </SelectContent>
-                  </Select>
+                  <Input 
+                    type="month"
+                    onChange={(e) => {
+                      const [year, month] = e.target.value.split('-');
+                      const monthNames = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+                      const monthKey = `${monthNames[parseInt(month) - 1]}_${year}`;
+                      form.setValue("startMonth", monthKey);
+                    }}
+                    defaultValue={`${PAYMENT_MONTHS[0].split('_')[1]}-${String(1 + ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"].indexOf(PAYMENT_MONTHS[0].split('_')[0].toLowerCase())).padStart(2, '0')}`}
+                  />
                 </div>
               </>
             )}

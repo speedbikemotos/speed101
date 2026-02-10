@@ -47,9 +47,20 @@ export function SalesTable() {
   const updateSale = useUpdateSale();
   const deleteSale = useDeleteSale();
   const [searchTerm, setSearchTerm] = useState("");
-  const { toast } = useToast();
-  
-  // Edit Dialog State
+  const [collapsedYears, setCollapsedYears] = useState<Set<string>>(new Set());
+
+  const toggleYear = (year: string) => {
+    const next = new Set(collapsedYears);
+    if (next.has(year)) next.delete(year);
+    else next.add(year);
+    setCollapsedYears(next);
+  };
+
+  const years = useMemo(() => {
+    const y = new Set<string>();
+    PAYMENT_MONTHS.forEach(m => y.add(m.split('_')[1]));
+    return Array.from(y).sort();
+  }, []);
   const [editingSale, setEditingSale] = useState<SaleResponse | null>(null);
   const [deletingSaleId, setDeletingSaleId] = useState<number | null>(null);
   const editForm = useForm<z.infer<typeof editFormSchema>>({
@@ -76,6 +87,7 @@ export function SalesTable() {
     });
   };
 
+  const { toast } = useToast();
   const onEditSubmit = async (values: z.infer<typeof editFormSchema>) => {
     if (!editingSale) return;
     try {
@@ -262,8 +274,6 @@ export function SalesTable() {
       
       // Parse month string "juillet_2025" to check if past
       const [mStr, yStr] = month.split('_');
-      // Create a date object (approximate is fine for comparison, using 1st of month)
-      // Mapping French month names manually or via date-fns locale
       const monthMap: Record<string, number> = {
         'janvier': 0, 'fevrier': 1, 'mars': 2, 'avril': 3, 'mai': 4, 'juin': 5,
         'juillet': 6, 'aout': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'decembre': 11
@@ -275,8 +285,10 @@ export function SalesTable() {
         dueSum += (pData.amount || 0);
       }
 
-      // Add to column totals
-      acc[month] = (acc[month] || 0) + (pData.amount || 0);
+      // Add to column totals: ONLY if NOT paid
+      if (!pData.isPaid) {
+        acc[month] = (acc[month] || 0) + (pData.amount || 0);
+      }
     });
 
     const rest = (sale.totalToPay || 0) - (sale.advance || 0) - paidSum;
@@ -332,32 +344,61 @@ export function SalesTable() {
           }}
         >
           <table className="min-w-[1500px] sm:min-w-[2800px] w-full border-separate border-spacing-0 caption-bottom text-sm">
-            <thead className="sticky top-0 z-50 shadow-sm [&_tr]:border-b">
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-[100px] sticky left-0 top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900">N° Facture</TableHead>
-                <TableHead className="w-[100px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">Date</TableHead>
-                <TableHead className="w-[250px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">Désignation</TableHead>
-                <TableHead className="w-[100px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">Type Client</TableHead>
-                <TableHead className="w-[300px] sticky left-[100px] top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900">Nom / Prénom</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">Actions</TableHead>
-                <TableHead className="w-[150px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">N° Châssis</TableHead>
-                <TableHead className="w-[120px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">Immat.</TableHead>
-                <TableHead className="w-[130px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">Carte Grise</TableHead>
+            <thead className="sticky top-0 z-50 shadow-sm">
+              <TableRow className="hover:bg-transparent border-0">
+                <TableHead className="w-[100px] sticky left-0 top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Facture</TableHead>
+                <TableHead className="w-[100px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Date</TableHead>
+                <TableHead className="w-[250px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Désignation</TableHead>
+                <TableHead className="w-[100px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Type Client</TableHead>
+                <TableHead className="w-[300px] sticky left-[100px] top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b">Nom / Prénom</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Actions</TableHead>
+                <TableHead className="w-[150px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Châssis</TableHead>
+                <TableHead className="w-[120px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Immat.</TableHead>
+                <TableHead className="w-[130px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Carte Grise</TableHead>
                 
                 {/* Financials */}
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100">Total</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[500px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100">Avance</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100">Crédit</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100">Échu</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">Total</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[500px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">Avance</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">Crédit</TableHead>
+                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">Échu</TableHead>
 
-                {/* Months */}
-                {PAYMENT_MONTHS.map(month => {
-                  const [m, y] = month.split('_');
-                  const formatted = `${m.slice(0, 3)} ${y.slice(2)}`; // e.g., Jui 25
+                {/* Months grouped by year */}
+                {years.map(year => {
+                  const monthsInYear = PAYMENT_MONTHS.filter(m => m.split('_')[1] === year);
+                  const isCollapsed = collapsedYears.has(year);
+
+                  if (isCollapsed) {
+                    return (
+                      <TableHead 
+                        key={year} 
+                        className="w-[50px] text-center text-[10px] font-black cursor-pointer bg-slate-200 dark:bg-slate-800 border-r border-slate-300 sticky top-0 z-50 hover:bg-slate-300 transition-colors"
+                        onClick={() => toggleYear(year)}
+                      >
+                        {year}
+                      </TableHead>
+                    );
+                  }
+
                   return (
-                    <TableHead key={month} className="w-[90px] text-center text-xs font-semibold border-r border-border/50 capitalize px-1 sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900">
-                      {formatted}
-                    </TableHead>
+                    <th key={year} className="p-0 border-0" style={{ borderCollapse: 'collapse' }}>
+                      <div className="flex">
+                        <TableHead 
+                          className="w-[30px] flex items-center justify-center cursor-pointer bg-slate-100 dark:bg-slate-900 border-r border-slate-200 hover:bg-slate-200 transition-colors sticky top-0 z-50 text-[10px] font-bold"
+                          onClick={() => toggleYear(year)}
+                        >
+                          <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{year}</span>
+                        </TableHead>
+                        {monthsInYear.map(month => {
+                          const [m, y] = month.split('_');
+                          const formatted = `${m.slice(0, 3)} ${y.slice(2)}`;
+                          return (
+                            <TableHead key={month} className="w-[90px] text-center text-xs font-semibold border-r border-border/50 capitalize px-1 sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">
+                              {formatted}
+                            </TableHead>
+                          );
+                        })}
+                      </div>
+                    </th>
                   );
                 })}
               </TableRow>
@@ -451,47 +492,71 @@ export function SalesTable() {
                     </TableCell>
 
                     {/* Financials */}
-                    <TableCell className="text-right font-medium border-l sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100">
-                      {(sale.totalToPay || 0).toLocaleString('fr-FR')}
+                    <TableCell className="text-right font-medium border-l sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
+                      <div className="px-4 py-2">{(sale.totalToPay || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground sticky sm:left-[500px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100">
-                      {(sale.advance || 0).toLocaleString('fr-FR')}
+                    <TableCell className="text-right text-muted-foreground sticky sm:left-[500px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
+                      <div className="px-4 py-2">{(sale.advance || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-10 !bg-opacity-100">
-                      {rest.toLocaleString('fr-FR')}
+                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-10 !bg-opacity-100 p-0 m-0">
+                      <div className="px-4 py-2">{rest.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-10 !bg-opacity-100", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
-                      {dueSum > 0 ? dueSum.toLocaleString('fr-FR') : "-"}
+                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
+                      <div className="px-4 py-2">{dueSum > 0 ? dueSum.toLocaleString('fr-FR') : "-"}</div>
                     </TableCell>
 
-                    {/* Payments Grid */}
-                    {PAYMENT_MONTHS.map(month => {
-                        const [mStr, yStr] = month.split('_');
-                        const monthMap: Record<string, number> = {
-                          'janvier': 0, 'fevrier': 1, 'mars': 2, 'avril': 3, 'mai': 4, 'juin': 5,
-                          'juillet': 6, 'aout': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'decembre': 11
-                        };
-                        const monthIdx = monthMap[mStr.toLowerCase()] || 0;
-                        const dateObj = new Date(parseInt(yStr), monthIdx + 1, 0); 
-                        const isMonthPast = isPast(dateObj);
+                    {/* Payments Grid Grouped by Year */}
+                    {years.map(year => {
+                      const monthsInYear = PAYMENT_MONTHS.filter(m => m.split('_')[1] === year);
+                      const isCollapsed = collapsedYears.has(year);
 
-                        const pData = payments[month] || { amount: 0, isPaid: false };
-                        
+                      if (isCollapsed) {
+                        let yearTotal = 0;
+                        monthsInYear.forEach(m => {
+                          const pData = payments[m] || { amount: 0, isPaid: false };
+                          if (!pData.isPaid) yearTotal += pData.amount;
+                        });
                         return (
-                          <TableCell key={month} className="p-0 border-r border-border/30 h-[45px] w-[90px]">
-                            <PaymentCell 
-                              data={pData}
-                              monthKey={month}
-                              isPastDue={isMonthPast}
-                              highlightFutureConvention={isConventionSteg}
-                              onUpdate={(newData) => {
-                                // Shallow copy current payments
-                                const newPayments = { ...payments, [month]: newData };
-                                updateSale.mutate({ id: sale.id, payments: newPayments });
-                              }}
-                            />
+                          <TableCell key={year} className="text-center bg-slate-50/50 dark:bg-slate-900/50 border-r text-[10px] font-bold text-muted-foreground whitespace-nowrap px-1">
+                            {yearTotal > 0 ? yearTotal.toLocaleString('fr-FR') : '-'}
                           </TableCell>
                         );
+                      }
+
+                      return (
+                        <td key={year} className="p-0 border-0">
+                          <div className="flex">
+                            <div className="w-[30px] border-r border-slate-100 dark:border-slate-800 bg-slate-50/20" />
+                            {monthsInYear.map(month => {
+                              const [mStr, yStr] = month.split('_');
+                              const monthMap: Record<string, number> = {
+                                'janvier': 0, 'fevrier': 1, 'mars': 2, 'avril': 3, 'mai': 4, 'juin': 5,
+                                'juillet': 6, 'aout': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'decembre': 11
+                              };
+                              const monthIdx = monthMap[mStr.toLowerCase()] || 0;
+                              const dateObj = new Date(parseInt(yStr), monthIdx + 1, 0); 
+                              const isMonthPast = isPast(dateObj);
+
+                              const pData = payments[month] || { amount: 0, isPaid: false };
+                              
+                              return (
+                                <div key={month} className="w-[90px] h-[45px] border-r border-border/30">
+                                  <PaymentCell 
+                                    data={pData}
+                                    monthKey={month}
+                                    isPastDue={isMonthPast}
+                                    highlightFutureConvention={isConventionSteg}
+                                    onUpdate={(newData) => {
+                                      const newPayments = { ...payments, [month]: newData };
+                                      updateSale.mutate({ id: sale.id, payments: newPayments });
+                                    }}
+                                  />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </td>
+                      );
                     })}
                   </TableRow>
                 );
@@ -500,16 +565,40 @@ export function SalesTable() {
               <TableRow className="bg-muted font-bold sticky bottom-0 z-30 shadow-md border-t-2 border-primary/20">
                  <TableCell className="sticky left-0 bg-muted z-40 border-r" colSpan={4}>TOTAUX</TableCell>
                  <TableCell className="sticky left-[100px] bg-muted z-40 border-r" colSpan={5}></TableCell>
-                 <TableCell className="text-right border-l text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[400px] z-40 !bg-opacity-100">{totals.totalToPay?.toLocaleString('fr-FR')}</TableCell>
-                 <TableCell className="text-right text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[500px] z-40 !bg-opacity-100">{totals.advance?.toLocaleString('fr-FR')}</TableCell>
-                 <TableCell className="text-right border-l text-purple-700 bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-40 !bg-opacity-100">{totals.credit?.toLocaleString('fr-FR')}</TableCell>
-                 <TableCell className="text-right border-l border-r text-red-700 bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-40 !bg-opacity-100">{totals.due?.toLocaleString('fr-FR')}</TableCell>
+                 <TableCell className="text-right border-l text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[400px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.totalToPay?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[500px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.advance?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l text-purple-700 bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.credit?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l border-r text-red-700 bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.due?.toLocaleString('fr-FR')}</div></TableCell>
                  
-                 {PAYMENT_MONTHS.map(month => (
-                   <TableCell key={month} className="text-center text-xs p-1 text-muted-foreground">
-                     {totals[month] ? totals[month].toLocaleString('fr-FR') : ''}
-                   </TableCell>
-                 ))}
+                 {years.map(year => {
+                   const monthsInYear = PAYMENT_MONTHS.filter(m => m.split('_')[1] === year);
+                   const isCollapsed = collapsedYears.has(year);
+
+                   if (isCollapsed) {
+                     let yearTotal = 0;
+                     monthsInYear.forEach(m => {
+                       yearTotal += (totals[m] || 0);
+                     });
+                     return (
+                       <TableCell key={year} className="text-center text-[10px] font-bold bg-slate-200 dark:bg-slate-800 border-r">
+                         {yearTotal ? yearTotal.toLocaleString('fr-FR') : ''}
+                       </TableCell>
+                     );
+                   }
+
+                   return (
+                     <td key={year} className="p-0 border-0">
+                       <div className="flex bg-muted">
+                         <div className="w-[30px] border-r border-slate-300" />
+                         {monthsInYear.map(month => (
+                           <div key={month} className="w-[90px] text-center text-xs p-1 text-muted-foreground border-r border-border/30">
+                             {totals[month] ? totals[month].toLocaleString('fr-FR') : ''}
+                           </div>
+                         ))}
+                       </div>
+                     </td>
+                   );
+                 })}
               </TableRow>
 
             </tbody>
