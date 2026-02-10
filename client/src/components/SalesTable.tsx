@@ -272,14 +272,14 @@ export function SalesTable() {
       const pData = (sale.payments as any)?.[month] || { amount: 0, isPaid: false };
       if (pData.isPaid) paidSum += (pData.amount || 0);
       
-      // Parse month string "juillet_2025" to check if past
       const [mStr, yStr] = month.split('_');
       const monthMap: Record<string, number> = {
         'janvier': 0, 'fevrier': 1, 'mars': 2, 'avril': 3, 'mai': 4, 'juin': 5,
         'juillet': 6, 'aout': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'decembre': 11
       };
       const monthIdx = monthMap[mStr.toLowerCase()] || 0;
-      const dateObj = new Date(parseInt(yStr), monthIdx + 1, 0); // End of month
+      const paymentDay = (sale as any).paymentDay || 1;
+      const dateObj = new Date(parseInt(yStr), monthIdx, paymentDay);
       
       if (isPast(dateObj) && !pData.isPaid && pData.amount > 0) {
         dueSum += (pData.amount || 0);
@@ -347,22 +347,22 @@ export function SalesTable() {
           <table className="min-w-[1500px] sm:min-w-[2800px] w-full border-separate border-spacing-0 caption-bottom text-sm">
             <thead className="sticky top-0 z-50 shadow-sm">
               <TableRow className="hover:bg-transparent border-0">
-                <TableHead className="w-[100px] sticky left-0 top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Facture</TableHead>
-                <TableHead className="w-[100px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Date</TableHead>
-                <TableHead className="w-[250px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Désignation</TableHead>
-                <TableHead className="w-[100px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Type Client</TableHead>
-                <TableHead className="w-[300px] sticky left-[100px] top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b">Nom / Prénom</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Actions</TableHead>
-                <TableHead className="w-[150px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Châssis</TableHead>
-                <TableHead className="w-[120px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Immat.</TableHead>
-                <TableHead className="w-[130px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Carte Grise</TableHead>
+                <TableHead className="w-[100px] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Facture</TableHead>
+                <TableHead className="w-[100px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Date</TableHead>
+                <TableHead className="w-[250px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Désignation</TableHead>
+                <TableHead className="w-[100px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Type Client</TableHead>
+                <TableHead className="w-[300px] sticky left-0 top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">Nom / Prénom</TableHead>
+                <TableHead className="w-[100px] text-center bg-[#f8fafc] dark:bg-zinc-900 border-b">Actions</TableHead>
+                <TableHead className="w-[150px] bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Châssis</TableHead>
+                <TableHead className="w-[120px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Immat.</TableHead>
+                <TableHead className="w-[130px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Carte Grise</TableHead>
                 
                 {/* Financials */}
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">Total</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[500px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">Avance</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[600px] z-[60] bg-[#eefaf3] dark:bg-green-950 font-bold text-green-700 dark:text-green-400 border-l border-green-100 !bg-opacity-100 border-b p-0 m-0">Payé</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[700px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">Crédit</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[800px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">Échu</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[300px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">Total</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">Avance</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[500px] z-[60] bg-[#eefaf3] dark:bg-green-950 font-bold text-green-700 dark:text-green-400 border-l border-green-100 !bg-opacity-100 border-b p-0 m-0">Payé</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">Crédit</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">Échu</TableHead>
 
                 {/* Months grouped by year */}
                 {years.map(year => {
@@ -427,7 +427,8 @@ export function SalesTable() {
                       'juillet': 6, 'aout': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'decembre': 11
                     };
                     const monthIdx = monthMap[mStr.toLowerCase()] || 0;
-                    const dateObj = new Date(parseInt(yStr), monthIdx + 1, 0); 
+                    const paymentDay = (sale as any).paymentDay || 1;
+                    const dateObj = new Date(parseInt(yStr), monthIdx, paymentDay);
                     
                     if (isPast(dateObj) && !pData.isPaid && pData.amount > 0) {
                       dueSum += (pData.amount || 0);
@@ -454,7 +455,7 @@ export function SalesTable() {
 
                 return (
                   <TableRow key={sale.id} className="hover:bg-muted/20 transition-colors group">
-                    <TableCell className="sticky left-0 bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 z-10 font-medium border-r">{sale.invoiceNumber}</TableCell>
+                    <TableCell className="bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 font-medium border-r">{sale.invoiceNumber}</TableCell>
                     <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{formattedDate}</TableCell>
                     <TableCell className="text-sm truncate max-w-[250px]">{sale.designation}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">
@@ -462,7 +463,7 @@ export function SalesTable() {
                         ? `${sale.clientType} - ${sale.conventionName}` 
                         : sale.clientType}
                     </TableCell>
-                    <TableCell className="sticky left-[100px] bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 z-10 font-medium border-r truncate max-w-[300px]">{sale.clientName}</TableCell>
+                    <TableCell className="sticky left-0 bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 z-10 font-medium border-r truncate max-w-[300px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{sale.clientName}</TableCell>
                     <TableCell className="text-center">
                       <div className="flex items-center justify-center gap-1">
                         <Button 
@@ -494,19 +495,19 @@ export function SalesTable() {
                     </TableCell>
 
                     {/* Financials */}
-                    <TableCell className="text-right font-medium border-l sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-medium border-l sticky sm:left-[300px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{(sale.totalToPay || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground sticky sm:left-[500px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right text-muted-foreground sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{(sale.advance || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-green-600 border-l bg-[#eefaf3] dark:bg-green-950 sticky sm:left-[600px] z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-bold text-green-600 border-l bg-[#eefaf3] dark:bg-green-950 sticky sm:left-[500px] z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{paidSum.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[700px] z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{rest.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[800px] z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
+                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
                       <div className="px-4 py-2">{dueSum > 0 ? dueSum.toLocaleString('fr-FR') : "-"}</div>
                     </TableCell>
 
@@ -568,13 +569,13 @@ export function SalesTable() {
               })}
               
               <TableRow className="bg-muted font-bold sticky bottom-0 z-30 shadow-md border-t-2 border-primary/20">
-                 <TableCell className="sticky left-0 bg-muted z-40 border-r" colSpan={4}>TOTAUX</TableCell>
-                 <TableCell className="sticky left-[100px] bg-muted z-40 border-r" colSpan={5}></TableCell>
-                 <TableCell className="text-right border-l text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[400px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.totalToPay?.toLocaleString('fr-FR')}</div></TableCell>
-                 <TableCell className="text-right text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[500px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.advance?.toLocaleString('fr-FR')}</div></TableCell>
-                 <TableCell className="text-right border-l text-green-700 bg-[#eefaf3] dark:bg-green-950 sticky sm:left-[600px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.paid?.toLocaleString('fr-FR')}</div></TableCell>
-                 <TableCell className="text-right border-l text-purple-700 bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[700px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.credit?.toLocaleString('fr-FR')}</div></TableCell>
-                 <TableCell className="text-right border-l border-r text-red-700 bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[800px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.due?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="bg-muted border-r" colSpan={4}>TOTAUX</TableCell>
+                 <TableCell className="sticky left-0 bg-muted z-40 border-r truncate max-w-[300px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" colSpan={5}></TableCell>
+                 <TableCell className="text-right border-l text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[300px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.totalToPay?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[400px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.advance?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l text-green-700 bg-[#eefaf3] dark:bg-green-950 sticky sm:left-[500px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.paid?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l text-purple-700 bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.credit?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l border-r text-red-700 bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.due?.toLocaleString('fr-FR')}</div></TableCell>
                  
                  {years.map(year => {
                    const monthsInYear = PAYMENT_MONTHS.filter(m => m.split('_')[1] === year);

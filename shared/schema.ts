@@ -61,6 +61,7 @@ export const sales = sqliteTable("sales", {
   // Payments: Stored as JSONB
   // Structure: { "juillet_2025": { amount: 100, isPaid: false }, ... }
   payments: text("payments", { mode: "json" }).$type<Record<string, PaymentData>>().default({}),
+  paymentDay: integer("payment_day").default(1),
 
   createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
     sql`(unixepoch() * 1000)`,

@@ -42,6 +42,7 @@ export function CreateSaleDialog() {
       payments: {},
       paymentMonths: 0,
       startMonth: PAYMENT_MONTHS[0],
+      paymentDay: 1,
       divisionType: "rounded",
     }
   });
@@ -239,7 +240,7 @@ export function CreateSaleDialog() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2 md:col-span-2">
+                <div className="space-y-2">
                   <Label>Mois de début</Label>
                   <Input 
                     type="month"
@@ -251,6 +252,19 @@ export function CreateSaleDialog() {
                     }}
                     defaultValue={`${PAYMENT_MONTHS[0].split('_')[1]}-${String(1 + ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"].indexOf(PAYMENT_MONTHS[0].split('_')[0].toLowerCase())).padStart(2, '0')}`}
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label>Jour de début</Label>
+                  <Select onValueChange={(val) => form.setValue("paymentDay", parseInt(val))} defaultValue="1">
+                    <SelectTrigger>
+                      <SelectValue placeholder="Jour..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
+                        <SelectItem key={d} value={d.toString()}>{d}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </>
             )}
