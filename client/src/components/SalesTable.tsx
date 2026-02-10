@@ -293,6 +293,7 @@ export function SalesTable() {
 
     const rest = (sale.totalToPay || 0) - (sale.advance || 0) - paidSum;
     
+    acc.paid = (acc.paid || 0) + paidSum;
     acc.credit = (acc.credit || 0) + rest;
     acc.due = (acc.due || 0) + dueSum;
     
@@ -357,10 +358,11 @@ export function SalesTable() {
                 <TableHead className="w-[130px] sticky top-0 z-50 bg-[#f8fafc] dark:bg-zinc-900 border-b">Carte Grise</TableHead>
                 
                 {/* Financials */}
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">Total</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[500px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">Avance</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">Crédit</TableHead>
-                <TableHead className="w-[100px] text-right sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">Échu</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">Total</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[500px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">Avance</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[600px] z-[60] bg-[#eefaf3] dark:bg-green-950 font-bold text-green-700 dark:text-green-400 border-l border-green-100 !bg-opacity-100 border-b p-0 m-0">Payé</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[700px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">Crédit</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[800px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">Échu</TableHead>
 
                 {/* Months grouped by year */}
                 {years.map(year => {
@@ -380,7 +382,7 @@ export function SalesTable() {
                   }
 
                   return (
-                    <th key={year} className="p-0 border-0" style={{ borderCollapse: 'collapse' }}>
+                    <th key={year} className="p-0 border-0 align-top" style={{ borderCollapse: 'collapse' }}>
                       <div className="flex">
                         <TableHead 
                           className="w-[30px] flex items-center justify-center cursor-pointer bg-slate-100 dark:bg-slate-900 border-r border-slate-200 hover:bg-slate-200 transition-colors sticky top-0 z-50 text-[10px] font-bold"
@@ -498,10 +500,13 @@ export function SalesTable() {
                     <TableCell className="text-right text-muted-foreground sticky sm:left-[500px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{(sale.advance || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-bold text-green-600 border-l bg-[#eefaf3] dark:bg-green-950 sticky sm:left-[600px] z-10 !bg-opacity-100 p-0 m-0">
+                      <div className="px-4 py-2">{paidSum.toLocaleString('fr-FR')}</div>
+                    </TableCell>
+                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[700px] z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{rest.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
+                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[800px] z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
                       <div className="px-4 py-2">{dueSum > 0 ? dueSum.toLocaleString('fr-FR') : "-"}</div>
                     </TableCell>
 
@@ -524,7 +529,7 @@ export function SalesTable() {
                       }
 
                       return (
-                        <td key={year} className="p-0 border-0">
+                        <td key={year} className="p-0 border-0 align-top">
                           <div className="flex">
                             <div className="w-[30px] border-r border-slate-100 dark:border-slate-800 bg-slate-50/20" />
                             {monthsInYear.map(month => {
@@ -567,8 +572,9 @@ export function SalesTable() {
                  <TableCell className="sticky left-[100px] bg-muted z-40 border-r" colSpan={5}></TableCell>
                  <TableCell className="text-right border-l text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[400px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.totalToPay?.toLocaleString('fr-FR')}</div></TableCell>
                  <TableCell className="text-right text-blue-700 bg-[#f0f7ff] dark:bg-blue-950 sticky sm:left-[500px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.advance?.toLocaleString('fr-FR')}</div></TableCell>
-                 <TableCell className="text-right border-l text-purple-700 bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.credit?.toLocaleString('fr-FR')}</div></TableCell>
-                 <TableCell className="text-right border-l border-r text-red-700 bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.due?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l text-green-700 bg-[#eefaf3] dark:bg-green-950 sticky sm:left-[600px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.paid?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l text-purple-700 bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[700px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.credit?.toLocaleString('fr-FR')}</div></TableCell>
+                 <TableCell className="text-right border-l border-r text-red-700 bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[800px] z-40 !bg-opacity-100 p-0 m-0"><div className="px-4 py-2">{totals.due?.toLocaleString('fr-FR')}</div></TableCell>
                  
                  {years.map(year => {
                    const monthsInYear = PAYMENT_MONTHS.filter(m => m.split('_')[1] === year);
@@ -587,7 +593,7 @@ export function SalesTable() {
                    }
 
                    return (
-                     <td key={year} className="p-0 border-0">
+                     <td key={year} className="p-0 border-0 align-top">
                        <div className="flex bg-muted">
                          <div className="w-[30px] border-r border-slate-300" />
                          {monthsInYear.map(month => (
