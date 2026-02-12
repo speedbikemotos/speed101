@@ -255,7 +255,10 @@ export function CreateSaleDialog() {
                 </div>
                 <div className="space-y-2">
                   <Label>Jour de début</Label>
-                  <Select onValueChange={(val) => form.setValue("paymentDay", parseInt(val))} defaultValue="1">
+                  <Select 
+                    onValueChange={(val) => form.setValue("paymentDay", parseInt(val))} 
+                    defaultValue={form.getValues("paymentDay")?.toString() || "1"}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Jour..." />
                     </SelectTrigger>

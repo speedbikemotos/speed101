@@ -83,6 +83,7 @@ export function SalesTable() {
       advance: sale.advance || 0,
       paymentMonths: 0,
       startMonth: PAYMENT_MONTHS[0],
+      paymentDay: (sale as any).paymentDay || 1,
       divisionType: "rounded",
     });
   };
@@ -278,8 +279,18 @@ export function SalesTable() {
         'juillet': 6, 'aout': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'decembre': 11
       };
       const monthIdx = monthMap[mStr.toLowerCase()] || 0;
-      const paymentDay = (sale as any).paymentDay || 1;
-      const dateObj = new Date(parseInt(yStr), monthIdx, paymentDay);
+      
+      // Get the last day of the month by default if paymentDay is not set or 1
+      const year = parseInt(yStr);
+      let paymentDay = (sale as any).paymentDay || 1;
+      
+      // If paymentDay is 1 and it's an "old" sale, it might mean it should be last of month
+      // For now, we follow user instruction: default to last of month if not specifically set
+      if (paymentDay === 1) {
+        paymentDay = new Date(year, monthIdx + 1, 0).getDate();
+      }
+      
+      const dateObj = new Date(year, monthIdx, paymentDay);
       
       if (isPast(dateObj) && !pData.isPaid && pData.amount > 0) {
         dueSum += (pData.amount || 0);
@@ -300,6 +311,16 @@ export function SalesTable() {
     return acc;
   }, {} as Record<string, number>);
 
+  const stats = useMemo(() => {
+    const total = totals.totalToPay || 0;
+    if (total === 0) return { paidPercent: 0, creditPercent: 0, duePercent: 0 };
+    return {
+      paidPercent: Math.round(((totals.paid || 0) + (totals.advance || 0)) / total * 100),
+      creditPercent: Math.round((totals.credit || 0) / total * 100),
+      duePercent: Math.round((totals.due || 0) / total * 100)
+    };
+  }, [totals]);
+
 
   return (
     <div className="space-y-4 h-full flex flex-col min-h-0">
@@ -314,6 +335,22 @@ export function SalesTable() {
             />
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+             <div className="flex items-center gap-4 bg-muted/30 px-4 py-2 rounded-xl border border-primary/10">
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] uppercase font-bold text-green-600">Payé</span>
+                  <span className="text-sm font-black">{stats.paidPercent}%</span>
+                </div>
+                <div className="w-[1px] h-8 bg-border" />
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] uppercase font-bold text-purple-600">Crédit</span>
+                  <span className="text-sm font-black">{stats.creditPercent}%</span>
+                </div>
+                <div className="w-[1px] h-8 bg-border" />
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] uppercase font-bold text-red-600">Échu</span>
+                  <span className="text-sm font-black">{stats.duePercent}%</span>
+                </div>
+             </div>
              <div className="flex items-center gap-2 bg-muted/50 px-3 py-1 rounded-full border">
                 <User className="w-4 h-4 text-primary shrink-0" />
                 <span className="text-xs font-bold truncate max-w-[100px]">{user?.username}</span>
@@ -358,11 +395,21 @@ export function SalesTable() {
                 <TableHead className="w-[130px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Carte Grise</TableHead>
                 
                 {/* Financials */}
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[300px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">Total</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">Avance</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[500px] z-[60] bg-[#eefaf3] dark:bg-green-950 font-bold text-green-700 dark:text-green-400 border-l border-green-100 !bg-opacity-100 border-b p-0 m-0">Payé</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">Crédit</TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">Échu</TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[300px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">
+                  <div className="px-2 py-2">Total</div>
+                </TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">
+                  <div className="px-2 py-2">Avance</div>
+                </TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[500px] z-[60] bg-[#eefaf3] dark:bg-green-950 font-bold text-green-700 dark:text-green-400 border-l border-green-100 !bg-opacity-100 border-b p-0 m-0">
+                  <div className="px-2 py-2">Payé</div>
+                </TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">
+                  <div className="px-2 py-2">Crédit</div>
+                </TableHead>
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">
+                  <div className="px-2 py-2">Échu</div>
+                </TableHead>
 
                 {/* Months grouped by year */}
                 {years.map(year => {
@@ -427,8 +474,14 @@ export function SalesTable() {
                       'juillet': 6, 'aout': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'decembre': 11
                     };
                     const monthIdx = monthMap[mStr.toLowerCase()] || 0;
-                    const paymentDay = (sale as any).paymentDay || 1;
-                    const dateObj = new Date(parseInt(yStr), monthIdx, paymentDay);
+                    
+                    const year = parseInt(yStr);
+                    let paymentDay = (sale as any).paymentDay || 1;
+                    if (paymentDay === 1) {
+                      paymentDay = new Date(year, monthIdx + 1, 0).getDate();
+                    }
+                    
+                    const dateObj = new Date(year, monthIdx, paymentDay);
                     
                     if (isPast(dateObj) && !pData.isPaid && pData.amount > 0) {
                       dueSum += (pData.amount || 0);
@@ -501,14 +554,14 @@ export function SalesTable() {
                     <TableCell className="text-right text-muted-foreground sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{(sale.advance || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-green-600 border-l bg-[#eefaf3] dark:bg-green-950 sticky sm:left-[500px] z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-bold text-green-600 border-l sticky sm:left-[500px] bg-[#eefaf3] dark:bg-green-950 z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{paidSum.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-purple-600 border-l bg-[#f5f0ff] dark:bg-purple-950 sticky sm:left-[600px] z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-bold text-purple-600 border-l sticky sm:left-[600px] bg-[#f5f0ff] dark:bg-purple-950 z-10 !bg-opacity-100 p-0 m-0">
                       <div className="px-4 py-2">{rest.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className={cn("text-right font-bold border-l border-r bg-[#fff0f0] dark:bg-red-950 sticky sm:left-[700px] z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
-                      <div className="px-4 py-2">{dueSum > 0 ? dueSum.toLocaleString('fr-FR') : "-"}</div>
+                    <TableCell className={cn("text-right font-bold border-l border-r sticky sm:left-[700px] bg-[#fff0f0] dark:bg-red-950 z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
+                      <div className="px-4 py-2">{dueSum > 0 ? Math.round(dueSum).toLocaleString('fr-FR') : "-"}</div>
                     </TableCell>
 
                     {/* Payments Grid Grouped by Year */}
