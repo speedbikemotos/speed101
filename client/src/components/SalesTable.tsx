@@ -38,6 +38,7 @@ const editFormSchema = insertSaleSchema.extend({
   advance: z.coerce.number(),
   paymentMonths: z.coerce.number().min(0).max(24).default(0),
   startMonth: z.string().optional(),
+  paymentDay: z.coerce.number().optional(),
   divisionType: z.enum(["decimal", "rounded"]).default("rounded"),
 });
 
@@ -374,33 +375,33 @@ export function SalesTable() {
             WebkitOverflowScrolling: 'touch',
           }}
         >
-          <table className="min-w-[1500px] sm:min-w-[2800px] w-full border-separate border-spacing-0 caption-bottom text-sm">
-            <thead className="sticky top-0 z-50 shadow-sm">
+          <table className="min-w-[1500px] sm:min-w-[2800px] w-full border-separate border-spacing-0 caption-bottom text-sm" style={{ borderCollapse: 'separate' }}>
+            <thead className="sticky top-0 z-50">
               <TableRow className="hover:bg-transparent border-0">
-                <TableHead className="w-[100px] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Facture</TableHead>
-                <TableHead className="w-[100px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Date</TableHead>
-                <TableHead className="w-[250px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Désignation</TableHead>
-                <TableHead className="w-[100px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Type Client</TableHead>
-                <TableHead className="w-[300px] sticky left-0 top-0 z-[60] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">Nom / Prénom</TableHead>
-                <TableHead className="w-[100px] text-center bg-[#f8fafc] dark:bg-zinc-900 border-b">Actions</TableHead>
-                <TableHead className="w-[150px] bg-[#f8fafc] dark:bg-zinc-900 border-b">N° Châssis</TableHead>
-                <TableHead className="w-[120px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Immat.</TableHead>
-                <TableHead className="w-[130px] bg-[#f8fafc] dark:bg-zinc-900 border-b">Carte Grise</TableHead>
+                <TableHead className="w-[100px] border-r font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">N° Facture</TableHead>
+                <TableHead className="w-[100px] bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">Date</TableHead>
+                <TableHead className="w-[250px] bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">Désignation</TableHead>
+                <TableHead className="w-[100px] bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">Type Client</TableHead>
+                <TableHead className="w-[300px] sticky left-0 top-0 z-[60] font-bold bg-[#f8fafc] dark:bg-zinc-900 border-b shadow-[1px_0_0_0_#e2e8f0] px-4">Nom / Prénom</TableHead>
+                <TableHead className="w-[100px] text-center bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">Actions</TableHead>
+                <TableHead className="w-[150px] bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">N° Châssis</TableHead>
+                <TableHead className="w-[120px] bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">Immat.</TableHead>
+                <TableHead className="w-[130px] bg-[#f8fafc] dark:bg-zinc-900 border-b px-4">Carte Grise</TableHead>
                 
                 {/* Financials */}
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[300px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 border-l border-blue-100 !bg-opacity-100 border-b p-0 m-0">
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[300px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0 shadow-[1px_0_0_0_#bfdbfe] border-l border-blue-100">
                   <div className="px-2 py-2">Total</div>
                 </TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0">
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[400px] z-[60] bg-[#f0f7ff] dark:bg-blue-950 font-bold text-blue-700 dark:text-blue-400 !bg-opacity-100 border-b p-0 m-0 shadow-[1px_0_0_0_#bfdbfe]">
                   <div className="px-2 py-2">Avance</div>
                 </TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[500px] z-[60] bg-[#eefaf3] dark:bg-green-950 font-bold text-green-700 dark:text-green-400 border-l border-green-100 !bg-opacity-100 border-b p-0 m-0">
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[500px] z-[60] bg-[#eefaf3] dark:bg-green-950 font-bold text-green-700 dark:text-green-400 !bg-opacity-100 border-b p-0 m-0 border-l border-green-100 shadow-[1px_0_0_0_#bbf7d0]">
                   <div className="px-2 py-2">Payé</div>
                 </TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 border-l border-purple-100 !bg-opacity-100 border-b p-0 m-0">
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[600px] z-[60] bg-[#f5f0ff] dark:bg-purple-950 font-bold text-purple-700 dark:text-purple-400 !bg-opacity-100 border-b p-0 m-0 border-l border-purple-100 shadow-[1px_0_0_0_#e9d5ff]">
                   <div className="px-2 py-2">Crédit</div>
                 </TableHead>
-                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 border-l border-red-100 border-r !bg-opacity-100 border-b p-0 m-0">
+                <TableHead className="w-[100px] text-center sticky top-0 sm:left-[700px] z-[60] bg-[#fff0f0] dark:bg-red-950 font-bold text-red-700 dark:text-red-400 !bg-opacity-100 border-b p-0 m-0 border-l border-r border-red-100 shadow-[1px_0_0_0_#fecaca]">
                   <div className="px-2 py-2">Échu</div>
                 </TableHead>
 
@@ -509,7 +510,7 @@ export function SalesTable() {
                         ? `${sale.clientType} - ${sale.conventionName}` 
                         : sale.clientType}
                     </TableCell>
-                    <TableCell className="sticky left-0 bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 z-10 font-medium border-r truncate max-w-[300px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">{sale.clientName}</TableCell>
+                    <TableCell className="sticky left-0 bg-white dark:bg-zinc-950 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900 z-10 font-medium border-r truncate max-w-[300px] shadow-[1px_0_0_0_rgba(0,0,0,0.1)]">{sale.clientName}</TableCell>
                     <TableCell className="text-center">
                       <div className="flex items-center justify-center gap-1">
                         <Button 
@@ -541,19 +542,19 @@ export function SalesTable() {
                     </TableCell>
 
                     {/* Financials */}
-                    <TableCell className="text-right font-medium border-l sticky sm:left-[300px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-medium border-l sticky sm:left-[300px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0 shadow-[1px_0_0_0_rgba(0,0,0,0.05)]">
                       <div className="px-4 py-2">{(sale.totalToPay || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right text-muted-foreground sticky sm:left-[400px] bg-[#f0f7ff] dark:bg-blue-950 z-10 !bg-opacity-100 p-0 m-0 shadow-[1px_0_0_0_rgba(0,0,0,0.05)]">
                       <div className="px-4 py-2">{(sale.advance || 0).toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-green-600 border-l sticky sm:left-[500px] bg-[#eefaf3] dark:bg-green-950 z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-bold text-green-600 border-l sticky sm:left-[500px] bg-[#eefaf3] dark:bg-green-950 z-10 !bg-opacity-100 p-0 m-0 shadow-[1px_0_0_0_rgba(0,0,0,0.05)]">
                       <div className="px-4 py-2">{paidSum.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className="text-right font-bold text-purple-600 border-l sticky sm:left-[600px] bg-[#f5f0ff] dark:bg-purple-950 z-10 !bg-opacity-100 p-0 m-0">
+                    <TableCell className="text-right font-bold text-purple-600 border-l sticky sm:left-[600px] bg-[#f5f0ff] dark:bg-purple-950 z-10 !bg-opacity-100 p-0 m-0 shadow-[1px_0_0_0_rgba(0,0,0,0.05)]">
                       <div className="px-4 py-2">{rest.toLocaleString('fr-FR')}</div>
                     </TableCell>
-                    <TableCell className={cn("text-right font-bold border-l border-r sticky sm:left-[700px] bg-[#fff0f0] dark:bg-red-950 z-10 !bg-opacity-100 p-0 m-0", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
+                    <TableCell className={cn("text-right font-bold border-l border-r sticky sm:left-[700px] bg-[#fff0f0] dark:bg-red-950 z-10 !bg-opacity-100 p-0 m-0 shadow-[1px_0_0_0_rgba(0,0,0,0.05)]", dueSum > 0 ? "text-red-600" : "text-muted-foreground")}>
                       <div className="px-4 py-2">{dueSum > 0 ? Math.round(dueSum).toLocaleString('fr-FR') : "-"}</div>
                     </TableCell>
 
@@ -752,40 +753,55 @@ export function SalesTable() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="0">Garder actuel</SelectItem>
-                    {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24].map(n => (
-                      <SelectItem key={n} value={n.toString()}>{n} mois</SelectItem>
+                    {[...Array(24)].map((_, i) => (
+                      <SelectItem key={i+1} value={(i+1).toString()}>{i+1} mois</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
+              <div className="space-y-2">
+                <Label>Type de division</Label>
+                <Select onValueChange={(val) => editForm.setValue("divisionType", val as "decimal" | "rounded")} defaultValue="rounded">
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="rounded">Arrondi (nombres entiers)</SelectItem>
+                    <SelectItem value="decimal">Décimal (montants exacts)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <Label>Jour de début (Modifie l'échéance)</Label>
+                <Select 
+                  onValueChange={(val) => editForm.setValue("paymentDay", parseInt(val))}
+                  defaultValue={editForm.getValues("paymentDay")?.toString() || "1"}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Jour..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
+                      <SelectItem key={d} value={d.toString()}>{d}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               {paymentMonths > 0 && (
-                <>
-                  <div className="space-y-2">
-                    <Label>Type de division</Label>
-                    <Select onValueChange={(val) => editForm.setValue("divisionType", val as "decimal" | "rounded")} defaultValue="rounded">
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="rounded">Arrondi (nombres entiers)</SelectItem>
-                        <SelectItem value="decimal">Décimal (montants exacts)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2 md:col-span-2">
-                    <Label>Nouveau mois de début</Label>
-                    <Select onValueChange={(val) => editForm.setValue("startMonth", val)} defaultValue={PAYMENT_MONTHS[0]}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {PAYMENT_MONTHS.slice(0, Math.max(0, PAYMENT_MONTHS.length - paymentMonths + 1)).map(m => (
-                          <SelectItem key={m} value={m}>{m.replace('_', ' ')}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </>
+                <div className="space-y-2 md:col-span-2">
+                  <Label>Mois de début</Label>
+                  <Input 
+                    type="month"
+                    onChange={(e) => {
+                      const [year, month] = e.target.value.split('-');
+                      const monthNames = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+                      const monthKey = `${monthNames[parseInt(month) - 1]}_${year}`;
+                      editForm.setValue("startMonth", monthKey);
+                    }}
+                  />
+                </div>
               )}
             </div>
             <div className="flex justify-end gap-2 pt-4">
