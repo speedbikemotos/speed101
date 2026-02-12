@@ -260,7 +260,7 @@ export function SalesTable() {
     );
   }
 
-  // Calculate Column Totals
+  // Calculate Column Totals moved after early returns
   const totals = filteredSales.reduce((acc, sale) => {
     acc.totalToPay = (acc.totalToPay || 0) + (sale.totalToPay || 0);
     acc.advance = (acc.advance || 0) + (sale.advance || 0);
@@ -284,8 +284,6 @@ export function SalesTable() {
       const year = parseInt(yStr);
       let paymentDay = (sale as any).paymentDay || 1;
       
-      // If paymentDay is 1 and it's an "old" sale, it might mean it should be last of month
-      // For now, we follow user instruction: default to last of month if not specifically set
       if (paymentDay === 1) {
         paymentDay = new Date(year, monthIdx + 1, 0).getDate();
       }
@@ -296,7 +294,6 @@ export function SalesTable() {
         dueSum += (pData.amount || 0);
       }
 
-      // Add to column totals: ONLY if NOT paid
       if (!pData.isPaid) {
         acc[month] = (acc[month] || 0) + (pData.amount || 0);
       }
@@ -311,15 +308,11 @@ export function SalesTable() {
     return acc;
   }, {} as Record<string, number>);
 
-  const stats = useMemo(() => {
-    const total = totals.totalToPay || 0;
-    if (total === 0) return { paidPercent: 0, creditPercent: 0, duePercent: 0 };
-    return {
-      paidPercent: Math.round(((totals.paid || 0) + (totals.advance || 0)) / total * 100),
-      creditPercent: Math.round((totals.credit || 0) / total * 100),
-      duePercent: Math.round((totals.due || 0) / total * 100)
-    };
-  }, [totals]);
+  const stats = {
+    paidPercent: totals.totalToPay ? Math.round(((totals.paid || 0) + (totals.advance || 0)) / totals.totalToPay * 100) : 0,
+    creditPercent: totals.totalToPay ? Math.round((totals.credit || 0) / totals.totalToPay * 100) : 0,
+    duePercent: totals.totalToPay ? Math.round((totals.due || 0) / totals.totalToPay * 100) : 0
+  };
 
 
   return (
